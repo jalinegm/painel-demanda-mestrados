@@ -186,7 +186,7 @@
       <h1 class="mp-program" id="programa">um mestrado profissional no IFFar</h1>
     </div>
     <p class="mp-lede">
-      Até agora, <b data-source="resumo" data-field="respostas" data-where="recorte=todos" class="dash-skeleton">—</b> respostas ao formulário do estudo de demanda. Última atualização em
+      Formulário encerrado. Ao todo, <b data-source="resumo" data-field="respostas" data-where="recorte=todos" class="dash-skeleton">—</b> respostas ao formulário do estudo de demanda. Última resposta em
       <b data-source="resumo" data-field="ultima" data-where="recorte=todos" class="dash-skeleton">—</b>.
     </p>
     <div class="mp-seal" aria-hidden="true"><div class="mp-seal-in"><span>ENSINO PÚBLICO</span><strong>GRATUITO</strong><span>E DE QUALIDADE</span></div></div>
@@ -314,11 +314,10 @@
   <footer class="mp-close">
     <div class="mp-wrap">
       <div class="mp-close-cta">
-        <p class="mp-close-ask">O formulário segue aberto. Divulgue:</p>
-        <p class="mp-close-link"><a href="https://bit.ly/mestradoIFFar" target="_blank" rel="noopener">bit.ly/mestradoIFFar</a></p>
+        <p class="mp-close-ask">Formulário encerrado. Obrigado a quem respondeu.</p>
       </div>
       <span class="mp-logo mp-logo-close" role="img" aria-label="Instituto Federal Farroupilha"></span>
-      <p class="mp-source">Fonte: respostas ao formulário do Estudo de Demanda, copiadas periodicamente da planilha, sem e-mails nem dados de contato.</p>
+      <p class="mp-source">Fonte: respostas ao formulário do Estudo de Demanda, copiadas da planilha após o encerramento, sem e-mails nem dados de contato.</p>
     </div>
   </footer>
 </div>
@@ -544,14 +543,6 @@ dash.calc('contagens', {
       if (typeof v === 'number') contar(el, v);
       else el.textContent = v == null ? '—' : v;
     });
-    // No site estático, "Última atualização" é a última conferência da planilha, mesmo sem respostas novas.
-    const conferido = typeof dash.conferidoEm === 'function' ? dash.conferidoEm() : null;
-    if (conferido && linha) {
-      const p = Object.fromEntries(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-        .formatToParts(new Date(conferido)).map((x) => [x.type, x.value]));
-      document.querySelectorAll('[data-field="ultima"]').forEach((el) => { el.textContent = `${p.day}/${p.month} às ${p.hour}:${p.minute}`; });
-    }
-
     const cont = dash.data('contagens');
     document.getElementById('grafico-curso').hidden = recorte !== 'todos';
     document.querySelectorAll('.mp-rows').forEach((el) => {

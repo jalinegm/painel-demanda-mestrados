@@ -2,17 +2,34 @@
 
 src/painel.html é a mesma página usada no painel do Claude (Artifact do tipo
 Dashboard). Aqui ela ganha um documento HTML completo e uma pequena versão do
-objeto `dash` que lê docs/dados/respostas.csv, para rodar em qualquer
-hospedagem estática, como o GitHub Pages.
+objeto `dash` com as respostas de docs/dados/respostas.csv embutidas, para rodar
+em qualquer hospedagem estática, como o GitHub Pages.
 
 Uso: python -I scripts/montar_site.py
 """
+import csv
+import json
 import shutil
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 SRC = RAIZ / "src"
 DOCS = RAIZ / "docs"
+
+# Só as colunas que a página usa entram no HTML.
+COLUNAS = (
+    "carimbo vinculo nivel unidades municipio perfil curso_interesse contextos horizonte "
+    "periodos municipios_disponiveis curso_sugerido inst_tipo inst_nome inst_municipio "
+    "inst_programas comentario"
+).split()
+
+
+def respostas_json():
+    with (DOCS / "dados" / "respostas.csv").open(encoding="utf-8-sig", newline="") as arquivo:
+        linhas = [{c: linha[c] for c in COLUNAS} for linha in csv.DictReader(arquivo)]
+    # "<" escapado para nenhum comentário conseguir fechar a tag <script>.
+    return json.dumps(linhas, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
 
 CABECALHO = """<!doctype html>
 <html lang="pt-BR">
@@ -44,25 +61,12 @@ html, body { margin: 0; background: #0e3b22; }
   const CURSOS = ['todos', 'ensino', 'ambientais'];
   const inicial = location.hash.slice(1);
   let params = { curso: CURSOS.includes(inicial) ? inicial : 'todos' };
-  let estado = 'loading';
-  let linhas = [];
-  let conferidoEm = null;
+  // Resultado fixo: as respostas vêm gravadas na própria página, sem baixar nada depois.
+  const linhas = __RESPOSTAS__;
   const rodar = () => inscritos.forEach((fn) => fn());
-  fetch('dados/atualizacao.json', { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => { if (j && j.conferido_em) { conferidoEm = j.conferido_em; rodar(); } })
-    .catch(() => {});
-  // Os dados começam a baixar junto com o d3, não depois dele; a leitura espera o d3 estar pronto.
-  const texto = fetch('dados/respostas.csv', { cache: 'no-cache' })
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
-  const domPronto = new Promise((ok) => (document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ok) : ok()));
-  Promise.all([texto, domPronto])
-    .then(([t]) => { linhas = d3.csvParse(t); estado = 'ok'; rodar(); })
-    .catch(() => { estado = 'error'; rodar(); });
   window.dash = {
     calc: (id, def) => { calcs[id] = def; },
     data: (id) => {
-      if (estado !== 'ok') return { status: estado, data: [] };
       if (id === 'respostas') return { status: 'ok', data: linhas };
       const c = calcs[id];
       if (!c) return { status: 'missing', data: [] };
@@ -78,8 +82,6 @@ html, body { margin: 0; background: #0e3b22; }
     },
     resetParams: () => { params = { curso: 'todos' }; rodar(); },
     setLink: () => {},
-    // Só no site estático: quando o GitHub Actions conferiu a planilha pela última vez.
-    conferidoEm: () => conferidoEm,
     refresh: () => {},
     colors: []
   };
@@ -101,7 +103,7 @@ RODAPE = """
 def main():
     DOCS.mkdir(exist_ok=True)
     pagina = (SRC / "painel.html").read_text(encoding="utf-8")
-    (DOCS / "index.html").write_text(CABECALHO + pagina + RODAPE, encoding="utf-8")
+    (DOCS / "index.html").write_text(CABECALHO.replace("__RESPOSTAS__", respostas_json()) + pagina + RODAPE, encoding="utf-8")
     shutil.copyfile(SRC / "poppins.css", DOCS / "poppins.css")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Site montado em {DOCS}")

@@ -14,7 +14,7 @@ O painel serve para mostrar às equipes das propostas (APCN) e à gestão do IFF
 | `src/painel.html` | A página do painel. É a mesma página publicada no painel do Claude. |
 | `src/poppins.css` | Fonte Poppins embutida (pesos 500 a 900). |
 | `scripts/baixar_planilha.py` | Baixa a aba de respostas com uma conta de serviço do Google (usado pelo GitHub Actions). |
-| `.github/workflows/atualizar-dados.yml` | Atualização diária automática dos dados. |
+| `.github/workflows/atualizar-dados.yml` | Atualização automática dos dados (desativada: formulário encerrado). |
 | `scripts/limpar_respostas.py` | Limpa a exportação da planilha: tira as colunas de e-mail e remove e-mails e telefones escritos nos comentários. |
 | `scripts/montar_site.py` | Gera o site estático em `docs/` a partir de `src/`. |
 | `docs/` | O site pronto para o GitHub Pages. `docs/dados/respostas.csv` são as respostas já limpas. |
@@ -24,7 +24,7 @@ O painel serve para mostrar às equipes das propostas (APCN) e à gestão do IFF
 
 ## Atualizar os dados
 
-O GitHub Actions confere a planilha a cada 3 horas e grava os dados quando há respostas novas. Veja [CONFIGURAR-ATUALIZACAO.md](CONFIGURAR-ATUALIZACAO.md) para a configuração inicial.
+O formulário está encerrado e o resultado é fixo: o workflow do GitHub Actions está desativado. As respostas ficam embutidas em `docs/index.html`, então qualquer mudança nos dados exige montar o site de novo. Para a configuração antiga do workflow, veja [CONFIGURAR-ATUALIZACAO.md](CONFIGURAR-ATUALIZACAO.md).
 
 Para atualizar à mão:
 
@@ -37,7 +37,7 @@ Para atualizar à mão:
 
 3. Nunca faça commit do arquivo bruto: ele tem os e-mails de quem respondeu.
 
-Depois de mudar `src/painel.html`, monte o site de novo:
+Depois de mudar `src/painel.html` ou os dados, monte o site de novo:
 
 ```bash
 python -I scripts/montar_site.py
